@@ -4,6 +4,16 @@ All notable changes to `citedmetrics-check` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-25
+
+Eliminates false 15-point commercial schema deductions on valid Schema.org business JSON-LD listings while preserving strict ACRS v1.0 scoring on bare stubs.
+
+### Fixed
+
+- Expanded `COMMERCIAL_SCHEMA_TYPES` from 15 to 100+ standard Schema.org commercial, corporate, storefront, and `LocalBusiness` subtypes (`Corporation`, `OnlineBusiness`, `OnlineStore`, `Store`, `AccountingService`, `FinancialService`, `InsuranceAgency`, `RealEstateAgent`, `HomeAndConstructionBusiness`, `GeneralContractor`, `HVACBusiness`, `Plumber`, `Restaurant`, `Hotel`, `Hospital`, `Physician`, `OfferCatalog`, `AggregateOffer`, `ProductGroup`, `MobileApplication`, `Course`, and more).
+- Added rich commercial `Organization` detection (`isRichCommercialOrganizationNode`) so complete business `Organization` records with real commercial properties (`address`, `telephone`, `hasOfferCatalog`, `makesOffer`, `offers`, `priceRange`, `areaServed`, `contactPoint`, `knowsAbout`, `aggregateRating`, or full `url` + `description` + `sameAs`/`logo`/`email`) earn the full 25/25 schema score, while bare `Organization` stubs stay at 10/25.
+- Added `normalizeSchemaTypeName` supporting `schema:` compact IRIs, `http://` and `https://schema.org/` full URIs, case-insensitive matching, multi-type `@type` arrays, `@graph` and nested `mainEntity`/`provider`/`publisher`/`offers` nodes, `application/ld+json; charset=utf-8` attributes, CDATA/HTML-comment/trailing-comma recovery, and Schema.org Microdata `itemtype` fallback.
+
 ## [1.0.0] - 2026-12-25
 
 Initial public release. Implements the ACRS v1.0 specification.
@@ -61,4 +71,5 @@ Initial public release. Implements the ACRS v1.0 specification.
 - Every redirect hop is re-validated against the same rules before it is followed.
 - Zero telemetry and zero phone-home calls.
 
+[1.1.0]: https://github.com/kingymon1/citedmetrics-check/releases/tag/v1.1.0
 [1.0.0]: https://www.npmjs.com/package/citedmetrics-check/v/1.0.0

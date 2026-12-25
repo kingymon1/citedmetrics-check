@@ -9,21 +9,206 @@
 
 export const COMMERCIAL_SCHEMA_TYPES = new Set([
   'Product',
+  'ProductGroup',
+  'IndividualProduct',
+  'ProductModel',
   'SoftwareApplication',
   'WebApplication',
+  'MobileApplication',
+  'VideoGame',
   'Service',
+  'GovernmentService',
+  'FinancialProduct',
+  'LoanOrCredit',
+  'BankAccount',
+  'InvestmentOrDeposit',
+  'PaymentCard',
+  'Course',
   'Offer',
+  'AggregateOffer',
+  'OfferCatalog',
   'FAQPage',
+  'Corporation',
+  'OnlineBusiness',
+  'OnlineStore',
+  'LocalBusiness',
+  'ProfessionalService',
   'LegalService',
   'Attorney',
+  'Notary',
+  'AccountingService',
+  'FinancialService',
+  'InsuranceAgency',
+  'BankOrCreditUnion',
+  'RealEstateAgent',
   'MedicalBusiness',
   'MedicalClinic',
   'MedicalOrganization',
   'MedicalProcedure',
   'Dentist',
-  'LocalBusiness',
-  'ProfessionalService',
+  'Hospital',
+  'Physician',
+  'Optician',
+  'Pharmacy',
+  'VeterinaryCare',
+  'DiagnosticLab',
+  'HomeAndConstructionBusiness',
+  'GeneralContractor',
+  'Electrician',
+  'HVACBusiness',
+  'HousePainter',
+  'Locksmith',
+  'MovingCompany',
+  'Plumber',
+  'RoofingContractor',
+  'AutomotiveBusiness',
+  'AutoBodyShop',
+  'AutoDealer',
+  'AutoPartsStore',
+  'AutoRental',
+  'AutoRepair',
+  'AutoWash',
+  'GasStation',
+  'MotorcycleDealer',
+  'MotorcycleRepair',
+  'HealthAndBeautyBusiness',
+  'BeautySalon',
+  'DaySpa',
+  'HairSalon',
+  'HealthClub',
+  'NailSalon',
+  'FoodEstablishment',
+  'Bakery',
+  'BarOrPub',
+  'Brewery',
+  'CafeOrCoffeeShop',
+  'Distillery',
+  'FastFoodRestaurant',
+  'IceCreamShop',
+  'Restaurant',
+  'Winery',
+  'LodgingBusiness',
+  'BedAndBreakfast',
+  'Campground',
+  'Hostel',
+  'Hotel',
+  'Motel',
+  'Resort',
+  'VacationRental',
+  'Store',
+  'BikeStore',
+  'BookStore',
+  'ClothingStore',
+  'ComputerStore',
+  'ConvenienceStore',
+  'DepartmentStore',
+  'ElectronicsStore',
+  'Florist',
+  'FurnitureStore',
+  'GardenStore',
+  'GroceryStore',
+  'HardwareStore',
+  'HobbyShop',
+  'HomeGoodsStore',
+  'JewelryStore',
+  'LiquorStore',
+  'MensClothingStore',
+  'MobilePhoneStore',
+  'MusicStore',
+  'OfficeEquipmentStore',
+  'OutletStore',
+  'PetStore',
+  'ShoeStore',
+  'SportingGoodsStore',
+  'TireShop',
+  'ToyStore',
+  'WholesaleStore',
+  'ChildCare',
+  'DryCleaningOrLaundry',
+  'EmergencyService',
+  'EmploymentAgency',
+  'EntertainmentBusiness',
+  'InternetCafe',
+  'RecyclingCenter',
+  'SelfStorage',
+  'ShoppingCenter',
+  'SportsActivityLocation',
+  'TravelAgency',
+  'EducationalOrganization',
+  'CollegeOrUniversity',
+  'School',
+  'Vehicle',
+  'Car',
 ]);
+
+const COMMERCIAL_SCHEMA_LOOKUP = new Map(
+  [...COMMERCIAL_SCHEMA_TYPES].map((t) => [t.toLowerCase(), t]),
+);
+
+const RICH_ORG_COMMERCIAL_KEYS = [
+  'hasOfferCatalog',
+  'makesOffer',
+  'offers',
+  'priceRange',
+  'areaServed',
+  'serviceArea',
+  'openingHours',
+  'openingHoursSpecification',
+  'aggregateRating',
+  'review',
+  'address',
+  'telephone',
+  'contactPoint',
+  'knowsAbout',
+  'department',
+  'naics',
+  'isicV4',
+  'duns',
+  'taxID',
+  'vatID',
+];
+
+function normalizeSchemaTypeName(raw) {
+  const cleaned = String(raw || '')
+    .trim()
+    .replace(/^(?:https?:)?\/\/(?:www\.)?schema\.org\//i, '')
+    .replace(/^schema:/i, '')
+    .trim();
+  if (!cleaned) return '';
+  return COMMERCIAL_SCHEMA_LOOKUP.get(cleaned.toLowerCase()) || cleaned;
+}
+
+function isRichCommercialOrganizationNode(node, normalizedTypes) {
+  if (!normalizedTypes.some((t) => t.toLowerCase() === 'organization')) return false;
+  for (const key of RICH_ORG_COMMERCIAL_KEYS) {
+    const v = node[key];
+    if (v !== undefined && v !== null && v !== '' && (!Array.isArray(v) || v.length > 0)) {
+      return true;
+    }
+  }
+  if (node.url && node.description && (node.sameAs || node.logo || node.email)) {
+    return true;
+  }
+  return false;
+}
+
+function parseJsonLdSafely(rawContent) {
+  let content = String(rawContent || '')
+    .replace(/^\uFEFF/, '')
+    .trim()
+    .replace(/^<!--\s*/, '')
+    .replace(/\s*-->$/, '')
+    .replace(/^\/\/\s*<!\[CDATA\[\s*/i, '')
+    .replace(/^<!\[CDATA\[\s*/i, '')
+    .replace(/\s*(?:\/\/\s*)?\]\]>$/i, '')
+    .trim();
+  if (!content) return null;
+  try {
+    return JSON.parse(content);
+  } catch {
+    return JSON.parse(content.replace(/,\s*([}\]])/g, '$1'));
+  }
+}
 
 const NAMED_ENTITIES = {
   amp: '&',
@@ -63,12 +248,13 @@ function getAttr(tagStr, attrName) {
 export function analyzeHtml(html) {
   const raw = String(html || '');
 
-  // 1. JSON-LD blocks
+  // 1. JSON-LD blocks (plus Schema.org Microdata itemtype fallback)
   const jsonLdBlocks = [...raw.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) =>
-    /type\s*=\s*["']?application\/ld\+json/i.test(m[1]),
+    /type\s*=\s*["']?application\/ld\+json(?:\s*;[^"'>]*)?["']?/i.test(m[1]),
   );
 
   const schemaTypes = new Set();
+  const commercialTypeSet = new Set();
   let parseErrors = 0;
 
   function collectTypes(node) {
@@ -77,15 +263,23 @@ export function analyzeHtml(html) {
       node.forEach(collectTypes);
       return;
     }
+    const rawTypes = [];
     const t = node['@type'];
-    if (typeof t === 'string') {
-      schemaTypes.add(t.replace(/^https?:\/\/schema\.org\//i, '').trim());
-    } else if (Array.isArray(t)) {
-      t.forEach((v) => {
-        if (typeof v === 'string') {
-          schemaTypes.add(v.replace(/^https?:\/\/schema\.org\//i, '').trim());
-        }
-      });
+    if (typeof t === 'string') rawTypes.push(t);
+    else if (Array.isArray(t)) {
+      for (const v of t) {
+        if (typeof v === 'string') rawTypes.push(v);
+      }
+    }
+    const normalized = rawTypes.map(normalizeSchemaTypeName).filter(Boolean);
+    for (const nt of normalized) {
+      schemaTypes.add(nt);
+      if (COMMERCIAL_SCHEMA_LOOKUP.has(nt.toLowerCase())) {
+        commercialTypeSet.add(COMMERCIAL_SCHEMA_LOOKUP.get(nt.toLowerCase()));
+      }
+    }
+    if (isRichCommercialOrganizationNode(node, normalized)) {
+      commercialTypeSet.add('Organization');
     }
     Object.values(node).forEach(collectTypes);
   }
@@ -94,14 +288,27 @@ export function analyzeHtml(html) {
     const content = m[2].trim();
     if (!content) continue;
     try {
-      collectTypes(JSON.parse(content));
+      const parsed = parseJsonLdSafely(content);
+      if (parsed) collectTypes(parsed);
     } catch {
       parseErrors += 1;
     }
   }
 
+  for (const m of raw.matchAll(/\bitemtype\s*=\s*["']([^"']+)["']/gi)) {
+    for (const token of m[1].trim().split(/\s+/)) {
+      if (!/^(?:https?:)?\/\/(?:www\.)?schema\.org\//i.test(token)) continue;
+      const nt = normalizeSchemaTypeName(token);
+      if (!nt) continue;
+      schemaTypes.add(nt);
+      if (COMMERCIAL_SCHEMA_LOOKUP.has(nt.toLowerCase())) {
+        commercialTypeSet.add(COMMERCIAL_SCHEMA_LOOKUP.get(nt.toLowerCase()));
+      }
+    }
+  }
+
   const types = [...schemaTypes].sort();
-  const commercialTypes = types.filter((t) => COMMERCIAL_SCHEMA_TYPES.has(t));
+  const commercialTypes = [...commercialTypeSet].sort();
 
   // 2. Meta / Title / Canonical / OG / H1
   const titleMatch = raw.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);

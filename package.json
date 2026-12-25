@@ -1,6 +1,6 @@
 {
   "name": "citedmetrics-check",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency CLI and GitHub Action to audit AI search readiness (ACRS v1.0): RFC 9309 AI crawlers, commercial JSON-LD schema, SSR readability, metadata hygiene, and /llms.txt.",
   "type": "module",
   "license": "MIT",

@@ -121,8 +121,8 @@ test('ACRS v1.0 exact 0/100 score on blocked JS shell with HTML soft-404 llms.tx
   assert.equal(report.fixes.length, 5);
 });
 
-test('All 15 commercial schema types are recognized accurately', () => {
-  assert.equal(COMMERCIAL_SCHEMA_TYPES.size, 15);
+test('All commercial business schema types, rich Organization, prefixes, and @graph arrays are recognized accurately', () => {
+  assert.ok(COMMERCIAL_SCHEMA_TYPES.size >= 100);
   for (const type of COMMERCIAL_SCHEMA_TYPES) {
     const parsed = analyzeHtml(
       `<html><head><script type="application/ld+json">{"@context":"https://schema.org","@type":"${type}"}</script></head><body></body></html>`,
@@ -130,6 +130,19 @@ test('All 15 commercial schema types are recognized accurately', () => {
     assert.equal(parsed.schema.hasCommercialSchema, true, `Expected ${type} to count as commercial schema`);
     assert.deepEqual(parsed.schema.commercialTypes, [type]);
   }
+  const richOrg = analyzeHtml(
+    `<html><head><script type="application/ld+json; charset=utf-8">{"@context":"https://schema.org","@type":"Organization","name":"Summit Co","telephone":"+1-512-555-0100","address":{"@type":"PostalAddress","addressLocality":"Austin"}}</script></head><body></body></html>`,
+  );
+  assert.equal(richOrg.schema.hasCommercialSchema, true);
+  const stubOrg = analyzeHtml(
+    `<html><head><script type="application/ld+json">{"@type":"Organization","name":"Stub"}</script></head><body></body></html>`,
+  );
+  assert.equal(stubOrg.schema.hasCommercialSchema, false);
+  const prefixed = analyzeHtml(
+    `<html><head><script type="application/ld+json"><!-- {"@context":"http://schema.org","@type":["schema:Organization","schema:LocalBusiness"],"name":"Craft",} --></script></head><body></body></html>`,
+  );
+  assert.equal(prefixed.schema.hasCommercialSchema, true);
+  assert.equal(prefixed.schema.parseErrors, 0);
 });
 
 test('CLI subprocess handles --version, --help, and blocks SSRF with exit code 2', () => {

@@ -25,7 +25,7 @@ import { computeGrade } from './formatters.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const TOOL_VERSION = '1.0.0';
+export const TOOL_VERSION = '1.1.0';
 export const ACRS_VERSION = '1.0';
 
 let cachedReferenceBots = null;

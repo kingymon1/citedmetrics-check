@@ -88,7 +88,7 @@ export function formatMarkdown(report) {
 
   lines.push('');
   lines.push(
-    `Spec: [ACRS v${report.acrsVersion || '1.0'} Methodology](${report.methodologyUrl || 'https://citedmetrics.com/methodology/'}) | Tool: \`citedmetrics-check\` v${report.toolVersion || '1.0.0'}`,
+    `Spec: [ACRS v${report.acrsVersion || '1.0'} Methodology](${report.methodologyUrl || 'https://citedmetrics.com/methodology/'}) | Tool: \`citedmetrics-check\` v${report.toolVersion || '1.1.0'}`,
   );
   return `${lines.join('\n')}\n`;
 }
@@ -114,7 +114,7 @@ export function formatTerminal(report, { color = false } = {}) {
 
   const scoreColor = report.score >= 80 ? c.green : report.score >= 50 ? c.yellow : c.red;
   const lines = [];
-  lines.push(c.bold(`citedmetrics-check v${report.toolVersion || '1.0.0'} (ACRS v${report.acrsVersion || '1.0'})`));
+  lines.push(c.bold(`citedmetrics-check v${report.toolVersion || '1.1.0'} (ACRS v${report.acrsVersion || '1.0'})`));
   lines.push(`Target:  ${c.cyan(report.finalUrl)} (HTTP ${report.httpStatus}, ${report.durationMs}ms)`);
   lines.push(
     `Score:   ${scoreColor(c.bold(`${report.score}/100 (Grade ${report.grade})`))} - ${report.verdict}`,

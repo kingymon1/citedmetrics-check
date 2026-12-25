@@ -13,7 +13,7 @@ export const DEFAULT_TIMEOUT_MS = 10_000;
 export const DEFAULT_MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MB strict ceiling
 export const DEFAULT_MAX_REDIRECTS = 3;
 export const USER_AGENT =
-  'citedmetrics-check/1.0.0 (+https://github.com/kingymon1/citedmetrics-check)';
+  'citedmetrics-check/1.1.0 (+https://github.com/kingymon1/citedmetrics-check)';
 
 export function makeAuditError(code, message, status = 400) {
   return Object.assign(new Error(message), { code, status });
