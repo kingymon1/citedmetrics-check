@@ -1,0 +1,64 @@
+{
+  "name": "citedmetrics-check",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI and GitHub Action to audit AI search readiness (ACRS v1.0): RFC 9309 AI crawlers, commercial JSON-LD schema, SSR readability, metadata hygiene, and /llms.txt.",
+  "type": "module",
+  "license": "MIT",
+  "author": "David King <support@citedmetrics.com> (https://citedmetrics.com/about/)",
+  "homepage": "https://citedmetrics.com/check/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kingymon1/citedmetrics-check.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kingymon1/citedmetrics-check/issues"
+  },
+  "bin": {
+    "citedmetrics-check": "./bin/citedmetrics-check.mjs"
+  },
+  "main": "./src/audit.mjs",
+  "exports": {
+    ".": "./src/audit.mjs",
+    "./ssrf": "./src/ssrf.mjs",
+    "./robots": "./src/robots.mjs",
+    "./schema": "./src/schema.mjs",
+    "./formatters": "./src/formatters.mjs",
+    "./crawlers": "./data/ai-crawlers-reference.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "data/",
+    "spec/",
+    "action.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "CITATION.cff",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "lint:hygiene": "node test/hygiene.test.mjs"
+  },
+  "keywords": [
+    "geo",
+    "generative-engine-optimization",
+    "ai-search",
+    "ai-crawlers",
+    "robots-txt",
+    "llms-txt",
+    "json-ld",
+    "schema-org",
+    "seo",
+    "chatgpt",
+    "perplexity",
+    "claude",
+    "acrs",
+    "github-action",
+    "cli"
+  ]
+}

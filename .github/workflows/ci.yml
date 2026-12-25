@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit Tests & Package Check (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Run zero-dependency test suite
+        run: npm test
+
+      - name: Verify CLI version & help flags
+        run: |
+          node bin/citedmetrics-check.mjs --version
+          node bin/citedmetrics-check.mjs --help
+
+      - name: Verify clean npm pack tarball (zero secrets, zero .env)
+        run: |
+          PACK_OUT=$(npm pack --dry-run 2>&1)
+          echo "$PACK_OUT"
+          if echo "$PACK_OUT" | grep -qE '\.env|secret|credential'; then
+            echo "ERROR: Sensitive filename detected in npm tarball"
+            exit 1
+          fi
+
+  action-integration:
+    name: GitHub Action End-to-End Integration
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run deterministic mock-server & Action unit tests
+        run: node --test test/action.test.mjs
+
+      - name: Run local GitHub Action live smoke check on citedmetrics.com
+        id: live_audit
+        uses: ./
+        with:
+          url: 'https://citedmetrics.com/'
+          min-score: '90'
+          fail-on-blocked-retrieval: 'true'
+          timeout-ms: '12000'
+
+      - name: Verify all 7 Action outputs from live run
+        env:
+          OUT_SCORE: ${{ steps.live_audit.outputs.score }}
+          OUT_GRADE: ${{ steps.live_audit.outputs.grade }}
+          OUT_RETRIEVAL: ${{ steps.live_audit.outputs.retrieval-allowed }}
+          OUT_TRAINING: ${{ steps.live_audit.outputs.training-allowed }}
+          OUT_SCHEMA: ${{ steps.live_audit.outputs.commercial-schema }}
+          OUT_LLMS: ${{ steps.live_audit.outputs.llms-txt }}
+          OUT_JSON: ${{ steps.live_audit.outputs.report-json }}
+        run: |
+          node -e '
+            const score = Number(process.env.OUT_SCORE);
+            if (!Number.isFinite(score) || score < 90) throw new Error("Expected score >= 90, got " + process.env.OUT_SCORE);
+            if (process.env.OUT_RETRIEVAL !== "true") throw new Error("Expected retrieval-allowed=true");
+            if (process.env.OUT_SCHEMA !== "true") throw new Error("Expected commercial-schema=true");
+            if (process.env.OUT_LLMS !== "true") throw new Error("Expected llms-txt=true");
+            const parsed = JSON.parse(process.env.OUT_JSON);
+            if (!parsed || typeof parsed !== "object") throw new Error("Invalid report-json output");
+            console.log("Verified live Action outputs:", { score, grade: process.env.OUT_GRADE, retrieval: process.env.OUT_RETRIEVAL, training: process.env.OUT_TRAINING, schema: process.env.OUT_SCHEMA, llms: process.env.OUT_LLMS });
+          '
+
+      - name: Verify GitHub Action hard-blocks SSRF metadata IP (169.254.169.254)
+        id: ssrf_guard
+        continue-on-error: true
+        uses: ./
+        with:
+          url: 'http://169.254.169.254/latest/meta-data/'
+          min-score: '0'
+          fail-on-blocked-retrieval: 'false'
+
+      - name: Assert SSRF step was blocked
+        if: steps.ssrf_guard.outcome != 'failure'
+        run: |
+          echo "ERROR: SSRF metadata IP was not blocked by the GitHub Action!"
+          exit 1

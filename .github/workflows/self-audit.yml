@@ -1,0 +1,37 @@
+name: Weekly Self-Audit (citedmetrics.com)
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  self-audit:
+    name: Audit https://citedmetrics.com/ (ACRS v1.0)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run CitedMetrics ACRS v1.0 Check on citedmetrics.com
+        id: audit
+        uses: ./
+        with:
+          url: 'https://citedmetrics.com/'
+          min-score: '95'
+          fail-on-blocked-retrieval: 'true'
+          timeout-ms: '12000'
+
+      - name: Log weekly self-audit score
+        env:
+          OUT_SCORE: ${{ steps.audit.outputs.score }}
+          OUT_GRADE: ${{ steps.audit.outputs.grade }}
+          OUT_RETRIEVAL: ${{ steps.audit.outputs.retrieval-allowed }}
+          OUT_SCHEMA: ${{ steps.audit.outputs.commercial-schema }}
+          OUT_LLMS: ${{ steps.audit.outputs.llms-txt }}
+        run: |
+          echo "Weekly self-audit passed: score=${OUT_SCORE}/100 grade=${OUT_GRADE} retrieval=${OUT_RETRIEVAL} schema=${OUT_SCHEMA} llms=${OUT_LLMS}"

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kingymon1/citedmetrics-check/blob/main/data/ai-crawlers-reference.schema.json",
+  "title": "CitedMetrics AI and Search Crawlers Reference Registry Schema",
+  "description": "Strict JSON Schema for ai-crawlers-reference.json covering 16 major AI and search crawlers, classification categories, and live-verified vendor documentation URLs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "datasetVersion",
+    "lastVerified",
+    "license",
+    "maintainer",
+    "description",
+    "categories",
+    "crawlers"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "minLength": 1 },
+    "schemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "datasetVersion": { "type": "string", "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}$" },
+    "lastVerified": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "license": { "type": "string", "const": "MIT" },
+    "maintainer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url", "repository"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" },
+        "repository": { "type": "string", "pattern": "^https://github\\.com/" }
+      }
+    },
+    "description": { "type": "string", "minLength": 20 },
+    "categories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["live_retrieval", "user_triggered_fetch", "search_index", "model_training"],
+      "properties": {
+        "live_retrieval": { "type": "string", "minLength": 10 },
+        "user_triggered_fetch": { "type": "string", "minLength": 10 },
+        "search_index": { "type": "string", "minLength": 10 },
+        "model_training": { "type": "string", "minLength": 10 }
+      }
+    },
+    "crawlers": {
+      "type": "array",
+      "minItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "token",
+          "operator",
+          "category",
+          "secondaryCategories",
+          "acrsRole",
+          "blocksAiCitationsIfDisallowed",
+          "recommendedPolicyForB2bVisibility",
+          "respectsRobotsTxt",
+          "isPolicyTokenOnly",
+          "sampleUserAgent",
+          "officialDocsUrl",
+          "ipRangesUrl",
+          "verificationMethod",
+          "purpose",
+          "robotsTxtNotes",
+          "verifiedAt"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "token": { "type": "string", "pattern": "^[A-Za-z0-9-]+$" },
+          "operator": { "type": "string", "minLength": 2 },
+          "category": {
+            "type": "string",
+            "enum": ["model_training", "live_retrieval", "user_triggered_fetch", "search_index"]
+          },
+          "secondaryCategories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["model_training", "live_retrieval", "user_triggered_fetch", "search_index"]
+            }
+          },
+          "acrsRole": {
+            "type": "string",
+            "enum": ["retrieval_citation", "training_corpus", "ecosystem_search"]
+          },
+          "blocksAiCitationsIfDisallowed": { "type": "boolean" },
+          "recommendedPolicyForB2bVisibility": {
+            "type": "string",
+            "enum": ["allow", "optional_disallow_if_blocking_training"]
+          },
+          "respectsRobotsTxt": { "type": "boolean" },
+          "isPolicyTokenOnly": { "type": "boolean" },
+          "sampleUserAgent": {
+            "type": ["string", "null"]
+          },
+          "officialDocsUrl": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "ipRangesUrl": {
+            "type": ["string", "null"],
+            "pattern": "^https://"
+          },
+          "verificationMethod": {
+            "type": "string",
+            "enum": [
+              "official_ip_ranges_json",
+              "official_ip_ranges_json_and_fcrdns",
+              "robots_txt_policy_token_only",
+              "asn_as32934_and_reverse_dns"
+            ]
+          },
+          "purpose": { "type": "string", "minLength": 20 },
+          "robotsTxtNotes": { "type": "string", "minLength": 20 },
+          "verifiedAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        }
+      }
+    }
+  }
+}

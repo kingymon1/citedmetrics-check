@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "citedmetrics-check: Open-Source AI Citation Readiness CLI, GitHub Action, and ACRS v1.0 Reference Implementation"
+message: "If you use citedmetrics-check, ACRS v1.0, or ai-crawlers-reference.json in research, benchmarks, or engineering documentation, please cite it using this metadata."
+type: software
+authors:
+  - family-names: King
+    given-names: David
+    affiliation: CitedMetrics
+    website: "https://citedmetrics.com/about/"
+repository-code: "https://github.com/kingymon1/citedmetrics-check"
+url: "https://citedmetrics.com/methodology/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-25"
+keywords:
+  - generative-engine-optimization
+  - ai-search-readiness
+  - robots-txt
+  - llms-txt
+  - json-ld
+  - acrs
+  - citation-benchmark
+abstract: "Zero-dependency Node.js CLI, GitHub Marketplace Action, and canonical AI crawler registry implementing the 100-point AI Citation Readiness Score (ACRS v1.0) for evaluating RFC 9309 AI crawler access, commercial Schema.org JSON-LD coverage, server-side HTML readability, metadata hygiene, and /llms.txt discovery."

@@ -1,0 +1,43 @@
+name: 'CitedMetrics AI Citation Readiness Check'
+description: 'Zero-dependency ACRS v1.0 audit for AI search crawlers (ChatGPT, Perplexity, Claude, Google AI), commercial JSON-LD schema, SSR HTML, and /llms.txt.'
+author: 'CitedMetrics'
+branding:
+  icon: 'check-circle'
+  color: 'blue'
+
+inputs:
+  url:
+    description: 'Target domain or URL to audit (e.g. https://citedmetrics.com or citedmetrics.com)'
+    required: true
+  min-score:
+    description: 'Minimum ACRS v1.0 readiness score (0-100) required to pass the workflow step'
+    required: false
+    default: '70'
+  fail-on-blocked-retrieval:
+    description: 'Fail the workflow step if any live AI retrieval bot (OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot, Googlebot) is blocked in robots.txt'
+    required: false
+    default: 'true'
+  timeout-ms:
+    description: 'HTTP fetch timeout per request in milliseconds'
+    required: false
+    default: '10000'
+
+outputs:
+  score:
+    description: 'ACRS v1.0 readiness score (0-100)'
+  grade:
+    description: 'Letter grade or readiness band (A, B, C, D, F)'
+  retrieval-allowed:
+    description: 'Whether all live AI retrieval bots are allowed in robots.txt (true or false)'
+  training-allowed:
+    description: 'Whether AI model training bots are allowed in robots.txt (true or false)'
+  commercial-schema:
+    description: 'Whether commercial entity JSON-LD schema is detected (true or false)'
+  llms-txt:
+    description: 'Whether a valid /llms.txt file is present (true or false)'
+  report-json:
+    description: 'Complete single-line JSON audit report'
+
+runs:
+  using: 'node20'
+  main: 'src/action-entry.mjs'
