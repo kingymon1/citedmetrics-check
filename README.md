@@ -1,5 +1,7 @@
 # citedmetrics-check
 
+[![AI Crawler Ready](https://citedmetrics.com/api/badge.svg?domain=citedmetrics.com)](https://citedmetrics.com/check/?domain=citedmetrics.com)
+
 `citedmetrics-check` is a zero-dependency Node.js CLI and GitHub Action that audits a site for AI search readiness against ACRS v1.0: crawler access, JSON-LD, server-rendered HTML, page metadata, and `/llms.txt`. It is SSRF-hardened and sends zero telemetry, with a live web UI at https://citedmetrics.com/check/ and the full methodology at https://citedmetrics.com/methodology/.
 
 **Version:** 1.0.0 | **Runtime:** Node.js >= 18 (ESM) | **License:** MIT
