@@ -1,6 +1,7 @@
 # citedmetrics-check
 
 [![AI Crawler Ready](https://citedmetrics.com/api/badge.svg?domain=citedmetrics.com)](https://citedmetrics.com/check/?domain=citedmetrics.com)
+[![Bing AI Citations (90d): 477,768 (52 owned sites)](https://citedmetrics.com/api/citations-badge.svg)](https://citedmetrics.com/proof-report/)
 
 `citedmetrics-check` is a zero-dependency Node.js CLI and GitHub Action that audits a site for AI search readiness against ACRS v1.0: crawler access, JSON-LD, server-rendered HTML, page metadata, and `/llms.txt`. It is SSRF-hardened and sends zero telemetry, with a live web UI at https://citedmetrics.com/check/ and the full methodology at https://citedmetrics.com/methodology/.
 
@@ -157,6 +158,16 @@ The CitedMetrics open benchmark (Dec 24, 2026) covered `n=159` US companies and 
 | Cybersecurity MSP | 96.4% |
 
 Data: https://citedmetrics.com/research/ (CC-BY-4.0).
+
+## Verified First-Party Portfolio Proof Report (2026-12-26)
+
+Separately from the anonymized `n=159` benchmark above, CitedMetrics publishes a dated, SHA-256-verified first-party portfolio evidence pack from Bing Webmaster Tools AI Performance (`Microsoft Copilots and Partners`, audited `2026-12-26`) covering `74` founder-owned sites (first-party properties, not client accounts):
+
+- **Portfolio total:** `477,768` AI citations over 90 days (`580,982` over 6 months) across `52/74` (`70.3%`) verified owned sites.
+- **Commercial self-proof:** `citedmetrics.com` ranks `#18` across those owned properties with `2,821` 90-day (`3,647` 6-month) citations, including a `41.95%` citation rate on `"ai search audit pricing"`.
+- **Visibility vs. direct-click caveat:** AI citations measure recommendation share inside AI answers, not direct click volume. On the top owned site (`smarttvcomparisons.com`, `302,006` 90-day / `381,206` 6-month citations), AI tools sent roughly `160` direct referral visits all year while Bing and DuckDuckGo search drove the bulk of `45,078` human visits.
+
+Full table, cropped Bing screenshot, and downloadable JSON/CSV snapshot: https://citedmetrics.com/proof-report/
 
 To measure citations, run live prompts repeatedly and record the sources, as described in [`spec/3-run-verification-standard.md`](spec/3-run-verification-standard.md).
 
