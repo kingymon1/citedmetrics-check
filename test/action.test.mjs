@@ -328,5 +328,7 @@ test('action.yml declares all required inputs, outputs, and node20 main entrypoi
     failOnBlockedRetrieval: true,
     passed: true,
   });
+  assert.ok(md.includes('https://citedmetrics.com/check/?domain=citedmetrics.com'));
+  assert.ok(md.includes('https://citedmetrics.com/proof-report/'));
   assert.ok(md.includes('citedmetrics.com/methodology/'));
 });

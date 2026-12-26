@@ -313,6 +313,8 @@ export async function auditDomain(
       meta: htmlAnalysis.meta,
     },
     fixes,
+    scorecardUrl: `https://citedmetrics.com/check/?domain=${encodeURIComponent(finalUrl.hostname.toLowerCase())}`,
+    proofReportUrl: 'https://citedmetrics.com/proof-report/',
     methodologyUrl: 'https://citedmetrics.com/methodology/',
   };
 }

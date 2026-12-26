@@ -4,6 +4,29 @@
  * Terminal, GitHub-Flavored Markdown, and JSON formatters for ACRS v1.0 reports.
  */
 
+export const CHECK_BASE_URL = 'https://citedmetrics.com/check/';
+export const PROOF_REPORT_URL = 'https://citedmetrics.com/proof-report/';
+export const METHODOLOGY_URL = 'https://citedmetrics.com/methodology/';
+
+export function buildWebScorecardUrl(report) {
+  if (report && typeof report.scorecardUrl === 'string' && report.scorecardUrl.trim()) {
+    return report.scorecardUrl.trim();
+  }
+  let host = typeof report?.domain === 'string' ? report.domain.trim().toLowerCase().replace(/\.+$/, '') : '';
+  if (!host) {
+    const rawUrl = report?.finalUrl || report?.url || '';
+    if (typeof rawUrl === 'string' && rawUrl.trim()) {
+      try {
+        host = new URL(rawUrl.trim()).hostname.toLowerCase().replace(/\.+$/, '');
+      } catch {
+        host = '';
+      }
+    }
+  }
+  if (!host) return CHECK_BASE_URL;
+  return `${CHECK_BASE_URL}?domain=${encodeURIComponent(host)}`;
+}
+
 export function computeGrade(score) {
   const n = Number(score);
   if (n >= 90) return 'A';
@@ -86,9 +109,16 @@ export function formatMarkdown(report) {
     lines.push('No technical AI-readiness gaps detected.');
   }
 
+  const scorecardUrl = buildWebScorecardUrl(report);
+  const proofReportUrl = report.proofReportUrl || PROOF_REPORT_URL;
+  const methodologyUrl = report.methodologyUrl || METHODOLOGY_URL;
+
   lines.push('');
   lines.push(
-    `Spec: [ACRS v${report.acrsVersion || '1.0'} Methodology](${report.methodologyUrl || 'https://citedmetrics.com/methodology/'}) | Tool: \`citedmetrics-check\` v${report.toolVersion || '1.1.0'}`,
+    `Web Scorecard: [${scorecardUrl}](${scorecardUrl}) | Proof Report: [${proofReportUrl}](${proofReportUrl})`,
+  );
+  lines.push(
+    `Spec: [ACRS v${report.acrsVersion || '1.0'} Methodology](${methodologyUrl}) | Tool: \`citedmetrics-check\` v${report.toolVersion || '1.1.0'}`,
   );
   return `${lines.join('\n')}\n`;
 }
@@ -173,7 +203,13 @@ export function formatTerminal(report, { color = false } = {}) {
     lines.push(c.green('No technical AI-readiness gaps detected.'));
   }
 
+  const scorecardUrl = buildWebScorecardUrl(report);
+  const proofReportUrl = report.proofReportUrl || PROOF_REPORT_URL;
+  const methodologyUrl = report.methodologyUrl || METHODOLOGY_URL;
+
   lines.push('');
-  lines.push(c.dim(`Methodology: ${report.methodologyUrl || 'https://citedmetrics.com/methodology/'}`));
+  lines.push(`Web Scorecard: ${c.cyan(scorecardUrl)}`);
+  lines.push(`Proof Report:  ${c.cyan(proofReportUrl)}`);
+  lines.push(c.dim(`Methodology:   ${methodologyUrl}`));
   return `${lines.join('\n')}\n`;
 }

@@ -275,9 +275,20 @@ export function formatStepSummaryMarkdown(norm, { minScore, failOnBlockedRetriev
     lines.push('', '### Gate Failures', ...failureReasons.map((r) => `- ${r}`));
   }
 
+  let scorecardHost = '';
+  try {
+    scorecardHost = new URL(norm.url).hostname.toLowerCase().replace(/\.+$/, '');
+  } catch {
+    scorecardHost = '';
+  }
+  const scorecardUrl = scorecardHost
+    ? `https://citedmetrics.com/check/?domain=${encodeURIComponent(scorecardHost)}`
+    : 'https://citedmetrics.com/check/';
+
   lines.push(
     '',
-    '_Powered by [citedmetrics-check](https://github.com/kingymon1/citedmetrics-check) (MIT) | Spec: [citedmetrics.com/methodology/](https://citedmetrics.com/methodology/)_'
+    `_Web Scorecard: [${scorecardUrl}](${scorecardUrl}) | Proof Report: [citedmetrics.com/proof-report/](https://citedmetrics.com/proof-report/)_`,
+    `_Powered by [citedmetrics-check](https://github.com/kingymon1/citedmetrics-check) (MIT) | Spec: [citedmetrics.com/methodology/](https://citedmetrics.com/methodology/)_`
   );
 
   return lines.join('\n');

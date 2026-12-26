@@ -6,7 +6,13 @@ import { fileURLToPath } from 'node:url';
 
 import { auditDomain, TOOL_VERSION } from '../src/audit.mjs';
 import { COMMERCIAL_SCHEMA_TYPES, analyzeHtml } from '../src/schema.mjs';
-import { formatMarkdown, formatTerminal } from '../src/formatters.mjs';
+import {
+  buildWebScorecardUrl,
+  formatMarkdown,
+  formatTerminal,
+  PROOF_REPORT_URL,
+  METHODOLOGY_URL,
+} from '../src/formatters.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -88,10 +94,41 @@ test('ACRS v1.0 exact 100/100 score on fully compliant site', async () => {
   assert.equal(report.policy.trainingAllowed, true);
   assert.equal(report.fixes.length, 0);
 
+  assert.equal(report.scorecardUrl, 'https://citedmetrics.com/check/?domain=acme.example.com');
+  assert.equal(report.proofReportUrl, PROOF_REPORT_URL);
+  assert.equal(report.methodologyUrl, METHODOLOGY_URL);
+
   const md = formatMarkdown(report);
   assert.ok(md.includes('**100/100 (Grade A)**'));
+  assert.ok(md.includes('https://citedmetrics.com/check/?domain=acme.example.com'));
+  assert.ok(md.includes('https://citedmetrics.com/proof-report/'));
+  assert.ok(md.includes('https://citedmetrics.com/methodology/'));
+
   const term = formatTerminal(report, { color: false });
   assert.ok(term.includes('100/100 (Grade A)'));
+  assert.ok(term.includes('Web Scorecard: https://citedmetrics.com/check/?domain=acme.example.com'));
+  assert.ok(term.includes('Proof Report:  https://citedmetrics.com/proof-report/'));
+  assert.ok(term.includes('Methodology:   https://citedmetrics.com/methodology/'));
+
+  const colorTerm = formatTerminal(report, { color: true });
+  assert.ok(colorTerm.includes('https://citedmetrics.com/check/?domain=acme.example.com'));
+  assert.ok(colorTerm.includes('https://citedmetrics.com/proof-report/'));
+});
+
+test('buildWebScorecardUrl handles explicit domain, finalUrl fallback, uppercase hosts, and empty reports', () => {
+  assert.equal(
+    buildWebScorecardUrl({ domain: 'CitedMetrics.COM.' }),
+    'https://citedmetrics.com/check/?domain=citedmetrics.com',
+  );
+  assert.equal(
+    buildWebScorecardUrl({ finalUrl: 'https://Docs.Example.com/pricing?utm=1' }),
+    'https://citedmetrics.com/check/?domain=docs.example.com',
+  );
+  assert.equal(
+    buildWebScorecardUrl({ scorecardUrl: 'https://citedmetrics.com/check/?domain=custom.example' }),
+    'https://citedmetrics.com/check/?domain=custom.example',
+  );
+  assert.equal(buildWebScorecardUrl({}), 'https://citedmetrics.com/check/');
 });
 
 test('ACRS v1.0 exact 0/100 score on blocked JS shell with HTML soft-404 llms.txt', async () => {
